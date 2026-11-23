@@ -1,0 +1,10 @@
+Developer's Notes.
+
+Python dependencies
+1. pyserial - library used for Arduino communication via serial port.
+2. matplotlib - used to display live temp and moisture graphs.
+3. tkinter - library for creating the graphical user interface.
+4. csv - recording of sensor readings.
+5. datetime - used for timestamping sensor readings.
+6. threading - used for keeping GUI on a separate thread while reading sensor data as to not freeze the GUI.
+7. queue - used for passing of data safely between threads.
