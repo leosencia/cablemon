@@ -1,0 +1,108 @@
+{
+    "version": 1,
+    "author": "John Lawrence Quiñones",
+    "editor": "wokwi",
+    "parts": [
+        {
+            "type": "wokwi-arduino-nano",
+            "id": "nano",
+            "top": 0,
+            "left": 0,
+            "attrs": {}
+        },
+        {
+            "type": "board-ds18b20",
+            "id": "jb1",
+            "top": -87.53,
+            "left": -12.08,
+            "attrs": {
+                "deviceID": "111111111111",
+                "temperature": "20"
+            }
+        },
+        {
+            "type": "board-ds18b20",
+            "id": "jb2",
+            "top": -87.53,
+            "left": 65.08,
+            "attrs": {
+                "deviceID": "222222222222",
+                "temperature": "25"
+            }
+        },
+        {
+            "type": "board-ds18b20",
+            "id": "jb3",
+            "top": -87.53,
+            "left": 140.88,
+            "attrs": {
+                "deviceID": "333333333333",
+                "temperature": "35"
+            }
+        },
+        {
+            "type": "wokwi-resistor",
+            "id": "r1",
+            "top": -24.85,
+            "left": 67.2,
+            "attrs": {
+                "value": "4700"
+            }
+        },
+        {
+            "type": "wokwi-potentiometer",
+            "id": "ms1",
+            "top": 87.53,
+            "left": -52.08,
+            "attrs": {
+                "value": "0"
+            }
+        },
+        {
+            "type": "wokwi-potentiometer",
+            "id": "ms2",
+            "top": 87.53,
+            "left": 52.08,
+            "attrs": {
+                "value": "0"
+            }
+        },
+        {
+            "type": "wokwi-potentiometer",
+            "id": "ms3",
+            "top": 87.53,
+            "left": 156.24,
+            "attrs": {
+                "value": "0"
+            }
+        }
+    ],
+    "connections": [
+        ["jb1:DQ", "nano:2", "green", ["v8", "*", "v-23", "h20", "v-12"]],
+        ["jb2:DQ", "nano:2", "green", ["v8", "*", "v-23", "h20", "v-12"]],
+        ["jb3:DQ", "nano:2", "green", ["v8", "*", "v-23", "h20", "v-12"]],
+
+        ["jb1:VCC", "nano:5V", "red", ["v12", "*", "v-98", "h51", "v9"]],
+        ["jb2:VCC", "nano:5V", "red", ["v12", "*", "v-98", "h51", "v9"]],
+        ["jb3:VCC", "nano:5V", "red", ["v12", "*", "v-98", "h51", "v9"]],
+
+        ["jb1:GND", "nano:GND.1", "black", ["v4", "*", "v-111", "h42", "v14"]],
+        ["jb2:GND", "nano:GND.1", "black", ["v4", "*", "v-111", "h42", "v14"]],
+        ["jb3:GND", "nano:GND.1", "black", ["v4", "*", "v-111", "h42", "v14"]],
+
+        ["r1:1", "nano:2", "green", ["v12", "*", "v-12"]],
+        ["r1:2", "nano:5V", "red", ["*", "v-91", "h51", "v9"]],
+
+        ["ms1:VCC", "nano:5V", "red", ["v28", "*", "v113", "h10", "v9"]],
+        ["ms2:VCC", "nano:5V", "red", ["v28", "*", "v113", "h10", "v9"]],
+        ["ms3:VCC", "nano:5V", "red", ["v28", "*", "v113", "h10", "v9"]],
+
+        ["ms1:SIG", "nano:A0", "blue", ["v12", "*", "v97", "h-20", "v9"]],
+        ["ms2:SIG", "nano:A1", "blue", ["v19", "*", "v98", "h-16", "v15"]],
+        ["ms3:SIG", "nano:A2", "blue", ["v12", "*", "v85", "h84", "v21"]],
+
+        ["ms1:GND", "nano:GND.1", "black", ["v36", "*", "v130"]],
+        ["ms2:GND", "nano:GND.1", "black", ["v36", "*", "v130"]],
+        ["ms3:GND", "nano:GND.1", "black", ["v36", "*", "v130"]]
+    ]
+}
