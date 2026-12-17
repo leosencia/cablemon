@@ -30,6 +30,46 @@ const int locationsLength = sizeof(locations) / sizeof(locations[0]);
 const int SAMPLING_INTERVAL = 1000;
 unsigned long previousSampleTime = 0;
 
+void transmitReadings(unsigned long uptime)
+{
+  // transmits readings to the following format: DATA,uptime_ms,temp_JB1,temp_JB2,temp_JB3,moisture_JB1,moisture_JB2,moisture_JB3
+  Serial.print("DATA, ");
+  Serial.print(uptime);
+
+  for (int i = 0; i < locationsLength; i++){
+    // print temperature readings IF valid
+    if (locations[i].temperatureValid){
+      Serial.print(", ");
+      Serial.print(locations[i].temperatureReading);
+    }else{
+      Serial.print(", N/A");
+    }
+  }
+
+  for (int j=0; j<locationsLength;j++){
+    // print moisture readings IF valid
+    if (locations[j].moistureValid){
+      Serial.print(", ");
+      Serial.print(locations[j].moistureReading);
+    }else{
+      Serial.print(", N/A");
+    }
+  }
+  Serial.println();
+}
+
+void transmitSensorErrors(unsigned long sampleTime, const char* location, const char* sensorType, const char* errorCode){
+  Serial.print("ERROR, ");
+  Serial.print(sampleTime);
+  Serial.print(", ");
+  Serial.print(location);
+  Serial.print(", ");
+  Serial.print(sensorType);
+  Serial.print(", ");
+  Serial.println(errorCode);
+}
+
+
 // function definitions
 void validateExpectedTemperatureSensors()
 {
@@ -66,10 +106,10 @@ void validateExpectedTemperatureSensors()
       Serial.println(" temperature sensor connected.");
     }
     else
-    { // if no print error message
-      Serial.print("[ERROR] ");
-      Serial.print(locations[i].locationName);
-      Serial.println(" temperature sensor unavailable.");
+    { // if no transmit error message
+      //get Arduino uptime
+      unsigned long currentUpTime = millis();
+      transmitSensorErrors(currentUpTime, locations[i].locationName, "TEMPERATURE", "UNAVAILABLE");
     }
   }
 
@@ -88,10 +128,6 @@ void initializeMoistureSensors()
   }
 
   Serial.println("Moisture sensor initialization complete.");
-}
-
-void transmitReadings(){
-  
 }
 
 void setup()
@@ -126,25 +162,28 @@ void loop()
     {
       // get temp reading per temp sensor
       float temp = sensors.getTempC(locations[i].address);
-      if (temp != DEVICE_DISCONNECTED_C)
-      {
-        Serial.println(temp);
-        locations[i].temperatureReading = temp;
-        locations[i].temperatureValid = true;
-      }
-      else
+      if (temp == DEVICE_DISCONNECTED_C)
       {
         locations[i].temperatureValid = false;
-        Serial.print("[ERROR] Invalid reading. Check sensor connection of temperature sensor ");
-        Serial.println(locations[i].locationName);
+        transmitSensorErrors(currentTime, locations[i].locationName, "TEMPERATURE", "UNAVAILABLE");
+      }
+      else if((temp >= -55) && (temp<=125))
+      {
+        locations[i].temperatureReading = temp;
+        locations[i].temperatureValid = true;
+      }else{
+        locations[i].temperatureValid = false;
+        transmitSensorErrors(currentTime, locations[i].locationName, "TEMPERATURE", "INVALID_READING");
       }
 
       // get moisture reading per moisture sensor
       int moisture = analogRead(locations[i].moisturePin);
-      Serial.println(moisture);
+      // Serial.println(moisture);
       locations[i].moistureReading = moisture;
       locations[i].moistureValid = true;
     }
-    Serial.println();
+    // Serial.println();
+
+    transmitReadings(currentTime);
   }
 }
